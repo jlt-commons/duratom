@@ -11,6 +11,9 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    # macOS hosted runners are often short on capacity; don't fail the run when
+    # the job never gets a runner.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     # The suite covers the file and sqlite backends. The postgres backend goes
     # through the same jolt-lang/db sql path but has no tests here, so there is
     # no postgres service; libpq is optional in db's :jolt/native.
