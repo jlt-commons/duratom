@@ -1,8 +1,19 @@
-name: tests
+name: ci
+
 on:
   push:
     branches: [master]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      jolt-version:
+        description: "jolt version to install (blank = v0.8.37; 'nightly' for main)"
+        required: false
+        default: ""
+
+env:
+  JOLT_VERSION: ${{ inputs.jolt-version || 'v0.8.37' }}
+
 jobs:
   test:
     strategy:
@@ -26,6 +37,10 @@ jobs:
           sudo apt-get install -y liblz4-1 zlib1g libtinfo6 libsqlite3-0
       - id: jolt
         uses: jlt-commons/setup-jolt@v1.0.2
+        with:
+          version: ${{ env.JOLT_VERSION }}
+      - name: Version
+        run: jolt --version
       - uses: actions/cache@v6
         with:
           path: |
