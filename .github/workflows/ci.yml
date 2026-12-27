@@ -16,22 +16,14 @@ env:
 
 jobs:
   test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-15]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
-    # macOS hosted runners are often short on capacity; don't fail the run when
-    # the job never gets a runner.
-    continue-on-error: ${{ matrix.os == 'macos-15' }}
     # The suite covers the file and sqlite backends. The postgres backend goes
     # through the same jolt-lang/db sql path but has no tests here, so there is
     # no postgres service; libpq is optional in db's :jolt/native.
     steps:
       - uses: actions/checkout@v7
       - name: Install jolt runtime deps and sqlite
-        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y liblz4-1 zlib1g libtinfo6 libsqlite3-0
@@ -47,6 +39,6 @@ jobs:
             ~/.jolt/gitlibs
             ~/.jolt/mvnlibs
             ~/.m2/repository
-          key: ${{ runner.os }}-jolt-${{ steps.jolt.outputs.version }}-${{ hashFiles('deps.edn') }}
+          key: jolt-${{ steps.jolt.outputs.version }}-${{ hashFiles('deps.edn') }}
       - name: Test
         run: JOLT_PWD="$PWD" jolt -M:test
